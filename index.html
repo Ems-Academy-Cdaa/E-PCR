@@ -1,107 +1,1175 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CDAA ePCR Training Simulator</title>
 <style>
-:root{--navy:#17227d;--blue:#2367ad;--purple:#6945a6;--gold:#9d9562;--red:#bd4d54;--line:#d6dce3;--bg:#f4f6f8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:13px Arial,sans-serif;color:#222}
-.header{height:54px;background:linear-gradient(90deg,#171d70,#242c8d);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-.header .ecg{font-size:19px;letter-spacing:2px;color:#fff}.logo{font-weight:bold;font-size:13px;text-align:right}
-.app{max-width:1160px;margin:12px auto;background:#fff;min-height:calc(100vh - 82px);border:1px solid #d5d9df;box-shadow:0 2px 9px #0001}
-.breadcrumb{padding:12px 16px 5px;color:#3c436c;font-weight:bold}.breadcrumb span{color:#9b9b9b;font-weight:normal}
+:root{
+  --navy:#17227d;--navy-dark:#121a5e;--blue:#2367ad;--purple:#6945a6;
+  --gold:#9d9562;--gold-light:#b8a76c;--gold-bg:#a7a66f;--olive:#8e895e;
+  --red:#bd4d54;--red-dark:#b82d48;--green:#18845d;--line:#d6dce3;--bg:#f4f6f8;--text:#222;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:13px Arial,Tahoma,sans-serif;color:var(--text)}
+.header{height:56px;background:linear-gradient(90deg,#171d70,#242c8d);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.header .logo{font-weight:bold;font-size:13px;line-height:1.25}
+.header .logo small{font-weight:normal;opacity:.88;letter-spacing:.5px}
+.header .ecg{font-size:18px;letter-spacing:2px;color:#fff;opacity:.95}
+.header .h-actions{display:flex;align-items:center;gap:10px;font-size:12px}
+.badge-sim{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 9px;border-radius:12px;font-size:11px;font-weight:bold}
+.app{max-width:1200px;margin:12px auto;background:#fff;min-height:calc(100vh - 82px);border:1px solid #d5d9df;box-shadow:0 2px 10px rgba(0,0,0,.07);display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.active{display:flex}
+
+/* Login */
+.login{display:grid;grid-template-columns:1.25fr 1fr;min-height:560px;background:var(--gold-bg);flex:1}
+.hero{background:linear-gradient(135deg,#18275b 0%,#3c556e 50%,#9da66c 100%);color:#fff;display:grid;place-content:center;text-align:center;padding:30px}
+.hero .amb{font-size:76px;margin-bottom:8px}
+.hero h2{margin:6px 0;font-size:26px;letter-spacing:1.5px}
+.hero p{margin:6px 0 0;opacity:.92;line-height:1.5}
+.loginbox{padding:42px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.loginbox h2{margin:0 0 4px;color:#1d274d;font-size:22px;letter-spacing:1px}
+.loginbox input{border:1px solid #8d9567;border-radius:25px;padding:12px 16px;background:#e8ecd0;font-size:13px;outline:none}
+.loginbox input:focus{border-color:#17227d;background:#fff}
+.loginbox button{border:0;border-radius:25px;padding:12px;background:#596e5b;color:#fff;font-weight:bold;font-size:14px;cursor:pointer;transition:.15s}
+.loginbox button:hover{background:#475a49}
+.loginbox small{color:#2f3622;text-align:center}
+
+/* Home & Incidents */
+.home{padding:26px;flex:1}
+.dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.dcard{border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:4px;padding:16px;background:#fafbfd}
+.dcard.gold{border-top-color:var(--gold)}
+.dcard.green{border-top-color:var(--green)}
+.dcard h3{margin:0 0 6px;font-size:13px;color:#4a5370}
+.dcard .num{font-size:24px;font-weight:bold;color:var(--navy)}
+
+/* Report Chrome */
 .topline{height:5px;background:linear-gradient(90deg,#17227d,#3e5dc4,#b8a76c)}
-.page-title{margin:8px 16px 12px;padding:8px 12px;text-align:center;background:#a19a69;color:white;border-radius:4px;font-size:16px;font-weight:bold}
+.breadcrumb{padding:10px 16px 4px;color:#3c436c;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.breadcrumb span{color:#888;font-weight:normal}
+.page-title{margin:6px 16px 10px;padding:8px 12px;text-align:center;background:#a19a69;color:#fff;border-radius:4px;font-size:15px;font-weight:bold}
+
+/* Main Report Tabs (4-tab CDAA ePCR structure) */
+.main-tabs{display:flex;background:var(--navy);padding:0 12px;overflow-x:auto;gap:2px}
+.main-tabs button{white-space:nowrap;background:transparent;border:0;color:#dce2f5;padding:13px 16px;font-weight:bold;font-size:12.5px;cursor:pointer;border-bottom:4px solid transparent;transition:.15s}
+.main-tabs button:hover{background:rgba(255,255,255,.08);color:#fff}
+.main-tabs button.active{color:#fff;border-bottom-color:#26c6da;background:rgba(255,255,255,.12)}
+
+/* Sub Tabs */
 .primary-tabs{display:flex;gap:0;border-bottom:1px solid #ddd;padding:0 14px;background:#fbfbfc;overflow-x:auto}
-.primary-tabs button{white-space:nowrap;background:none;border:0;padding:13px 16px;color:#343b68;font-weight:bold;border-bottom:3px solid transparent;cursor:pointer}
+.primary-tabs button{white-space:nowrap;background:none;border:0;padding:12px 16px;color:#343b68;font-weight:bold;border-bottom:3px solid transparent;cursor:pointer;font-size:12px}
 .primary-tabs button.active{color:#5e3895;border-color:#7545ad;background:#fff}
-.content{padding:12px 16px 18px}.pane{display:none}.pane.active{display:block}
-.sectionbar{background:linear-gradient(90deg,#6843a0,#1c70aa);color:#fff;font-weight:bold;padding:7px 10px;margin:11px 0 9px;border-radius:2px}
-.sectionbar.red{background:linear-gradient(90deg,#c85b61,#b82d48)}.sectionbar.gold{background:#9d9562}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.field label{display:block;font-size:11px;font-weight:bold;color:#38405b;margin-bottom:4px}
-.field input,.field select,.field textarea{width:100%;border:1px solid #d2d8e0;border-radius:3px;padding:8px;background:#fff;min-height:34px;font-size:12px}
-.field textarea{min-height:64px;resize:vertical}.field.wide{grid-column:span 2}.field.full{grid-column:1/-1}
-.rowline{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:7px 0}.rowline label{font-weight:bold}.radios{display:flex;gap:12px;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11px}th{background:#9c9564;color:white;padding:8px;border:1px solid #fff;text-align:center}td{border:1px solid #d5d9df;padding:5px}td input,td select{width:100%;min-width:45px;border:1px solid #d7dce2;padding:6px}
-.actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #e1e4e8;padding:12px 16px}
-.btn{border:0;border-radius:3px;background:#1d2b86;color:white;padding:9px 15px;font-weight:bold;cursor:pointer}.btn.green{background:#18845d}.btn.gray{background:#69757f}.btn.gold{background:#9d9562}
-.note{background:#fff8dd;border:1px solid #e7dba8;padding:8px 10px;margin:8px 0;color:#675d34;font-size:11px}
-.home{padding:30px}.login{display:grid;grid-template-columns:1.25fr 1fr;min-height:540px;background:#a7a66f}.hero{background:linear-gradient(135deg,#18275b,#9da66c);color:#fff;display:grid;place-content:center;text-align:center;padding:25px}.hero .amb{font-size:75px}.loginbox{padding:40px 30px;display:flex;flex-direction:column;justify-content:center;gap:14px}.loginbox input{border:1px solid #8d9567;border-radius:25px;padding:13px;background:#e4e8c8}.loginbox button{border:0;border-radius:25px;padding:12px;background:#596e5b;color:#fff;font-weight:bold}
-.footer{background:#8e895e;color:#fff;padding:9px 14px;font-size:10px;display:flex;justify-content:space-between}
+
+.content{padding:12px 16px 20px;flex:1}
+.main-pane{display:none}
+.main-pane.active{display:block}
+.sub-pane{display:none}
+.sub-pane.active{display:block}
+
+/* Section Bars */
+.sectionbar{background:linear-gradient(90deg,#6843a0,#1c70aa);color:#fff;font-weight:bold;padding:7px 11px;margin:13px 0 9px;border-radius:2px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.sectionbar.blue{background:linear-gradient(90deg,#17589c,#2b88c9)}
+.sectionbar.green{background:linear-gradient(90deg,#157350,#289b6e)}
+.sectionbar.red{background:linear-gradient(90deg,#c85b61,#b82d48)}
+.sectionbar.gold{background:#9d9562}
+.sectionbar.navy{background:linear-gradient(90deg,#17227d,#3949ab)}
+
+/* Forms & Grids */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card-box{border:1px solid #d9dfe6;border-radius:4px;padding:10px;background:#fcfdff}
+.card-box h4{margin:0 0 8px;color:#2367ad;font-size:12px;border-bottom:1px solid #e6ebf1;padding-bottom:4px}
+.field label{display:block;font-size:11px;font-weight:bold;color:#38405b;margin-bottom:3px}
+.field label .req{color:#c0392b}
+.field input,.field select,.field textarea{width:100%;border:1px solid #cfd6df;border-radius:3px;padding:7px 8px;background:#fff;min-height:34px;font-size:12px;color:#222}
+.field input[readonly]{background:#f1f4f8;color:#444}
+.field textarea{min-height:62px;resize:vertical}
+.field.wide{grid-column:span 2}
+.field.full{grid-column:1/-1}
+.rowline{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:6px 0}
+.radios{display:flex;gap:14px;flex-wrap:wrap;padding:6px 2px}
+.radios label{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:normal;cursor:pointer}
+.pms-badge{display:inline-block;background:#d4e157;color:#222;font-size:11px;font-weight:bold;padding:3px 8px;border-radius:4px;margin-top:4px}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:11.5px;min-width:650px}
+th{background:#9c9564;color:#fff;padding:7px 6px;border:1px solid #fff;text-align:center;font-weight:bold}
+th.green{background:#2d7a5e}
+th.navy{background:#17227d}
+td{border:1px solid #d5d9df;padding:5px;vertical-align:middle}
+td input,td select{width:100%;min-width:52px;border:1px solid #d7dce2;padding:5px 6px;border-radius:2px;font-size:11.5px}
+.tbl-center td{text-align:center}
+
+/* Buttons & Actions */
+.actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #e1e4e8;padding:12px 16px;background:#fafbfc;position:sticky;bottom:0;z-index:20}
+.btn{border:0;border-radius:3px;background:#1d2b86;color:#fff;padding:8px 14px;font-weight:bold;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{opacity:.92}
+.btn.sm{padding:5px 9px;font-size:11px}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red-dark)}
+.btn.gray{background:#69757f}
+.btn.gold{background:var(--gold)}
+.btn.blue{background:var(--blue)}
+.btn.cyan{background:#0097a7}
+.btn.outline{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.note{background:#fff8dd;border:1px solid #e7dba8;padding:8px 11px;margin:8px 0;color:#675d34;font-size:11.5px;border-radius:3px}
+.note.info{background:#eef5fc;border-color:#bfd7ee;color:#1b4b78}
+.sig-btn{background:#1e7e5c;color:#fff;border:0;border-radius:4px;padding:6px 10px;cursor:pointer;font-size:11px;font-weight:bold}
+.img-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.img-chip{border:1px solid #d2d8e0;border-radius:4px;padding:4px 8px;background:#f7f9fb;font-size:11px;display:flex;align-items:center;gap:6px}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;width:100%;max-width:860px;max-height:92vh;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.modal-head{background:var(--navy);color:#fff;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+.modal-body{padding:14px 16px;overflow-y:auto;flex:1}
+.modal-foot{padding:10px 16px;background:#f5f7fa;border-top:1px solid #e1e4e8;display:flex;justify-content:flex-end;gap:8px}
+.modal-close{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+
+.footer{background:var(--olive);color:#fff;padding:9px 14px;font-size:10.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .hidden{display:none!important}
-@media(max-width:720px){.grid,.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.login{grid-template-columns:1fr}.hero{min-height:170px}.hero .amb{font-size:40px}.primary-tabs button{padding:12px 10px;font-size:11px}.app{margin:0}.field.wide{grid-column:span 2}}
-</style></head>
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#17227d;color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;font-weight:bold;z-index:200;box-shadow:0 4px 12px rgba(0,0,0,.25);display:none}
+.toast.show{display:block}
+@media(max-width:820px){
+  .grid,.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.two{grid-template-columns:1fr}
+  .login{grid-template-columns:1fr}
+  .hero{min-height:170px}
+  .hero .amb{font-size:44px}
+  .app{margin:0;border:0}
+  .field.wide{grid-column:span 2}
+}
+@media print{
+  .header,.actions,.main-tabs,.primary-tabs,.btn,.footer{display:none!important}
+  .main-pane,.sub-pane{display:block!important}
+  .app{border:0;box-shadow:none;max-width:100%}
+}
+</style>
+</head>
 <body>
-<div class="header"><div class="logo">Civil Defence and Ambulance Authority<br><small>AMBULANCE · OMAN</small></div><div class="ecg">〰︎╱╲〰︎╱╲〰︎╱╲</div><div>♧　⚙</div></div>
+
+<div class="header">
+  <div class="logo">Civil Defence and Ambulance Authority<br><small>AMBULANCE · SULTANATE OF OMAN</small></div>
+  <div class="ecg">〰︎╱╲〰︎╱╲〰︎╱╲</div>
+  <div class="h-actions">
+    <span class="badge-sim">TRAINING SIMULATOR</span>
+    <button class="btn sm outline" style="border-color:#fff;color:#fff;background:transparent" onclick="exportJSON()">Export JSON</button>
+  </div>
+</div>
+
 <div class="app">
-<div id="login" class="pane active"><div class="login"><div class="hero"><div class="amb">🚑</div><h2>AMBULANCE</h2><p>Civil Defence and Ambulance Authority<br>Sultanate of Oman</p></div><div class="loginbox"><h2>ePCR LOGIN</h2><input id="username" placeholder="Username" value="trainee"><input id="password" type="password" placeholder="Password" value="training"><button onclick="login()">Login</button><small>Training simulator only</small></div></div></div>
-<div id="home" class="pane"><div class="home"><h2>Dashboard</h2><div class="note">SIMULATION MODE — لا تستخدم بيانات مرضى حقيقية.</div><button class="btn" onclick="show('incidents')">Show PCR / Incidents</button></div></div>
-<div id="incidents" class="pane"><div class="content"><h2>Show PCR / Incidents</h2><div class="rowline"><b>▣ Unread PCR / Incident</b><b>✉ PCR / Incident</b><button class="btn" onclick="alert('Training sync completed')">⟳ Sync</button></div><table><thead><tr><th>S.No</th><th>Incident No#</th><th>Incident Location</th><th>Station Name</th><th>Call Date</th><th>Call Type</th><th>Call Category</th><th></th></tr></thead><tbody><tr><td>1</td><td>SIM-TRAIN-001</td><td>Training Location</td><td>Training Station</td><td>20/12/2026</td><td>EMS</td><td>Training</td><td><button class="btn" onclick="show('report')">Open</button></td></tr></tbody></table><button class="btn green" onclick="show('report')">Create New Training PCR</button></div></div>
-<div id="report" class="pane">
-<div class="topline"></div><div class="breadcrumb">Patient Care Info <span>/</span> Patient Assessment & Management</div>
-<div class="page-title">Patient Care Info / Patient Assessment & Management</div>
-<div class="primary-tabs">
-<button id="tab-assessment" class="active" onclick="sub('assessment')">♧ Patient Assessment</button>
-<button id="tab-management" onclick="sub('management')">♧ Patient Management</button>
-<button id="tab-resuscitation" onclick="sub('resuscitation')">♧ Resuscitation Management</button>
+
+<!-- 1. LOGIN SCREEN -->
+<div id="screen-login" class="screen active">
+  <div class="login">
+    <div class="hero">
+      <div class="amb">🚑</div>
+      <h2>AMBULANCE · 9991</h2>
+      <p>Civil Defence and Ambulance Authority<br>General Directorate of Ambulance<br>Sultanate of Oman</p>
+    </div>
+    <div class="loginbox">
+      <h2>ePCR LOGIN</h2>
+      <input id="login-user" placeholder="Username" value="trainee">
+      <input id="login-pass" type="password" placeholder="Password" value="training">
+      <button onclick="doLogin()">Login</button>
+      <small>Training Simulator Only — بيانات افتراضية للتدريب (trainee / training)</small>
+    </div>
+  </div>
 </div>
-<div class="content">
-<div id="assessment" class="pane active">
-<div class="sectionbar">Patient Assessment</div>
-<div class="grid">
-<div class="field"><label>General Impression</label><textarea placeholder="Please enter"></textarea></div><div class="field"><label>LOC</label><select><option>Please Select</option><option>Alert</option><option>Voice</option><option>Pain</option><option>Unresponsive</option></select></div><div class="field"><label>Chief Complaint / MOI</label><input placeholder="Please enter"></div>
-<div class="field"><label>Airway</label><select><option>Please Select</option><option>Patent</option><option>Compromised</option><option>Obstructed</option></select></div><div class="field"><label>Breathing</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option><option>Apnoea</option></select></div><div class="field"><label>Circulation</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option><option>Absent</option></select></div>
-<div class="field"><label>Resuscitation Required</label><select id="resRequired" onchange="toggleRes()"><option>Please Select</option><option>Required</option><option>Not required</option></select></div>
+
+<!-- 2. HOME / DASHBOARD -->
+<div id="screen-home" class="screen">
+  <div class="topline"></div>
+  <div class="home">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0;color:var(--navy)">ePCR Training Dashboard</h2>
+      <button class="btn gray sm" onclick="showScreen('login')">Logout</button>
+    </div>
+    <div class="note">SIMULATION MODE — واجهة تدريب ومحاكاة مطابقة لنموذج PCR Hard Copy ودليل ePCR؛ لا تستخدم بيانات مرضى حقيقية.</div>
+    <div class="dash-cards">
+      <div class="dcard"><h3>Active Training PCRs</h3><div class="num" id="dash-count">1</div></div>
+      <div class="dcard gold"><h3>Saved Locally</h3><div class="num" id="dash-saved">No</div></div>
+      <div class="dcard green"><h3>Simulator Version</h3><div class="num">v2.0 Full</div></div>
+    </div>
+    <div class="rowline">
+      <button class="btn" onclick="showScreen('incidents')">Show PCR / Incidents</button>
+      <button class="btn green" onclick="openNewReport()">+ Create New Training PCR</button>
+    </div>
+  </div>
 </div>
-<div class="sectionbar">Trauma Assessment</div>
-<div class="grid four">
-<div class="field"><label>Head</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option></select></div><div class="field"><label>Pupils</label><select><option>Please Select</option><option>Equal</option><option>Unequal</option></select></div><div class="field"><label>Neck</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option></select></div><div class="field"><label>Chest</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option></select></div><div class="field"><label>Abdomen</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option></select></div><div class="field"><label>Pelvic</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option></select></div><div class="field"><label>Back</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option></select></div><div class="field"><label>Upper EXT + PMS</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option></select></div><div class="field"><label>Lower EXT + PMS</label><select><option>Please Select</option><option>Normal</option><option>Abnormal</option></select></div><div class="field full"><label>Comment</label><textarea></textarea></div>
+
+<!-- 3. INCIDENTS LIST -->
+<div id="screen-incidents" class="screen">
+  <div class="topline"></div>
+  <div class="content">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <h2 style="margin:0;color:var(--navy)">Show PCR / Incidents</h2>
+      <div class="rowline" style="padding:0">
+        <button class="btn gold sm" onclick="toast('Training sync completed')">⟳ Sync</button>
+        <button class="btn green sm" onclick="openNewReport()">+ Create New Training PCR</button>
+        <button class="btn gray sm" onclick="showScreen('home')">Dashboard</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>S.No</th><th>Incident / Call No#</th><th>Incident Location</th><th>Station Name</th><th>Call Date</th><th>Call Type</th><th>Call Category</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody class="tbl-center">
+          <tr>
+            <td>1</td>
+            <td id="inc-row-no">BAN20261220200354_4</td>
+            <td>Training Location</td>
+            <td>Saham Civil Defence and Ambulance</td>
+            <td>2026-12-20</td>
+            <td>EMS-Trauma</td>
+            <td>Others Injuries</td>
+            <td id="inc-row-status">Draft</td>
+            <td><button class="btn sm" onclick="showScreen('report')">Open</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
-<div class="sectionbar">History of Present Illness</div><div class="rowline"><b>History of Present Illness:</b><label><input type="radio" name="pain"> Pain</label><label><input type="radio" name="pain"> No Pain</label></div>
-<div class="grid"><div class="field"><label>Onset</label><input></div><div class="field"><label>Signs & Symptoms</label><input></div><div class="field"><label>Provocation</label><input></div><div class="field"><label>Allergies</label><input></div><div class="field"><label>Quality</label><input></div><div class="field"><label>Medications</label><input></div><div class="field"><label>Radiation</label><input></div><div class="field"><label>Past Medical History</label><input></div><div class="field"><label>Severity</label><input></div><div class="field"><label>Last Oral Intake</label><input></div><div class="field"><label>Time</label><input></div><div class="field"><label>Event</label><input></div></div>
-<div class="sectionbar gold">Vital Signs</div><table id="vitals"><thead><tr><th>Time</th><th>AVPU</th><th>BP</th><th>Pulse</th><th>R.R</th><th>O2 SAT</th><th>RBS</th><th>GCS</th><th>RHYTHM</th><th>APGAR</th><th>Burn (BSA)</th></tr></thead><tbody><tr><td><input type="time"></td><td><select><option></option><option>A</option><option>V</option><option>P</option><option>U</option></select></td><td><input placeholder="/"></td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td><td><select><option>Please Select</option><option>3L</option><option>12L</option></select></td><td><input></td><td><input></td></tr></tbody></table><button class="btn" onclick="addVital()">+ Add Vital Signs</button>
-<div class="sectionbar">Field Impression</div><div class="field"><textarea placeholder="Please enter field impression"></textarea></div>
-<div class="sectionbar">Transport Decision</div><div class="grid four"><div class="field"><label>Impacted Person</label><select><option>Please Select</option><option>Driver</option><option>Front Passenger</option><option>Rear Passenger</option><option>Pedestrian</option></select></div><div class="field"><label>Seatbelt</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>Child Seatbelt</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>Helmet</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>Severity of Accident</label><select><option>Please Select</option><option>Significant</option><option>Non-Significant</option></select></div><div class="field"><label>Pregnancy</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>Transport Category</label><select><option>Please Select</option><option>Red</option><option>Yellow</option><option>Green</option><option>Black</option></select></div><div class="field"><label>Health Care Facility</label><input></div><div class="field"><label>Transport Type</label><select><option>Please Select</option><option>Ground Transport</option><option>Air Transport</option><option>Sea Transport</option></select></div><div class="field"><label>Location Type</label><select><option>Please Select</option><option>Residence</option><option>Road</option><option>Public place</option></select></div></div>
-<div class="sectionbar">Non Transport Category</div><div class="radios"><label><input type="radio" name="nontrans"> Assist Only</label><label><input type="radio" name="nontrans"> Call Cancelled</label><label><input type="radio" name="nontrans"> Stand by</label><label><input type="radio" name="nontrans"> Refused</label><label><input type="radio" name="nontrans"> No PT Found</label><label><input type="radio" name="nontrans"> No Medical Care Required</label><label><input type="radio" name="nontrans"> PDOA</label></div>
+
+<!-- 4. FULL ePCR REPORT -->
+<div id="screen-report" class="screen">
+  <div class="topline"></div>
+  <div class="breadcrumb">
+    <div>Patient Care Report <span>/</span> <b id="crumb-text">Patient & Incident Data</b></div>
+    <div>PCR No: <b id="hdr-pcr-no">PCR27029</b></div>
+  </div>
+
+  <!-- Primary 4-tab bar -->
+  <div class="main-tabs">
+    <button id="mtab-incident" class="active" onclick="openMainTab('incident')">🚨 Patient & Incident Data</button>
+    <button id="mtab-clinical" onclick="openMainTab('clinical')">🩺 Patient Assessment & Management</button>
+    <button id="mtab-staff" onclick="openMainTab('staff')">👥 Staff Data</button>
+    <button id="mtab-forms" onclick="openMainTab('forms')">📄 Forms & Submit</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ===================== TAB 1: PATIENT & INCIDENT DATA ===================== -->
+    <div id="mpane-incident" class="main-pane active">
+      <div class="sectionbar blue">Incident Data</div>
+      <div class="grid four">
+        <div class="field"><label>Call Date <span class="req">*</span></label><input type="date" id="call_date" value="2026-12-20"></div>
+        <div class="field"><label>Call No <span class="req">*</span></label><input id="call_no" value="BAN20261220200354_4" oninput="syncCallNo()"></div>
+        <div class="field"><label>Dispatch Time</label><input type="time" id="t_dispatch" value="20:05" onchange="calcCallTimes()"></div>
+        <div class="field"><label>Accepted Time</label><input type="time" id="t_accepted" value="20:14" onchange="calcCallTimes()"></div>
+
+        <div class="field"><label>On Scene Time <span class="req">*</span></label><input type="time" id="t_onscene" value="20:14" onchange="calcCallTimes()"></div>
+        <div class="field"><label>Leave The Scene Time <span class="req">*</span></label><input type="time" id="t_leave" value="20:15" onchange="calcCallTimes()"></div>
+        <div class="field"><label>At Health Care Facility Time</label><input type="time" id="t_facility" value="20:30" onchange="calcCallTimes()"></div>
+        <div class="field"><label>Total Call Time (Auto)</label><input id="t_total" readonly placeholder="00:00"></div>
+
+        <div class="field"><label>In Service Time</label><input type="time" id="t_inservice" value="20:55" onchange="calcCallTimes()"></div>
+        <div class="field"><label>Service Time (Auto)</label><input id="t_service" readonly placeholder="00:00"></div>
+        <div class="field"><label>Call Type <span class="req">*</span></label><select id="inc_call_type" data-list="callTypes"></select></div>
+        <div class="field"><label>Call Category <span class="req">*</span></label><select id="inc_call_cat" data-list="callCategories"></select></div>
+
+        <div class="field"><label>Call Sub Category <span class="req">*</span></label><select id="inc_call_sub" data-list="callSubCategories"></select></div>
+        <div class="field"><label>Governorate ID <span class="req">*</span></label><select id="inc_gov" data-list="governorates"></select></div>
+        <div class="field"><label>Wilayat ID <span class="req">*</span></label><select id="inc_wilayat" data-list="wilayats"></select></div>
+        <div class="field"><label>Station Name / ID <span class="req">*</span></label><select id="inc_station" data-list="stations"></select></div>
+
+        <div class="field wide"><label>Incident Location</label><input id="inc_location" placeholder="Enter incident location"></div>
+        <div class="field wide"><label>Factors Affecting EMS</label><select id="inc_factors" data-list="factorsEMS"></select></div>
+      </div>
+
+      <div class="sectionbar blue">Additional Resources On Scene</div>
+      <div class="grid two">
+        <div class="field"><label>Additional Resources On Scene</label><select id="add_res" data-list="additionalResources"></select></div>
+        <div class="field"><label>Agency / Unit Detail</label><input id="add_res_detail" placeholder="e.g. Royal Oman Police / Public Security"></div>
+      </div>
+
+      <div class="sectionbar blue">Patient Case Category</div>
+      <div class="grid">
+        <div class="field"><label>Call Type <span class="req">*</span></label><select id="case_call_type" data-list="callTypes"></select></div>
+        <div class="field"><label>Call Category <span class="req">*</span></label><select id="case_call_cat" data-list="callCategories"></select></div>
+        <div class="field"><label>Call Sub Category <span class="req">*</span></label><select id="case_call_sub" data-list="callSubCategories"></select></div>
+      </div>
+
+      <div class="sectionbar blue">Patient Care Data</div>
+      <div class="grid four">
+        <div class="field"><label>Civil ID / Passport No</label><input id="pt_civil_id" placeholder="Civil ID or Passport"></div>
+        <div class="field"><label>Patient Name</label><input id="pt_name" placeholder="Full Name"></div>
+        <div class="field"><label>Gender</label><select id="pt_gender" data-list="genders"></select></div>
+        <div class="field"><label>Nationality</label><select id="pt_nationality" data-list="nationalities"></select></div>
+
+        <div class="field"><label>Age</label><input id="pt_age" type="number" min="0" placeholder="Age"></div>
+        <div class="field"><label>Contact No</label><input id="pt_contact" placeholder="Phone number"></div>
+        <div class="field wide"><label>Address</label><input id="pt_address" placeholder="Residential address"></div>
+
+        <div class="field wide"><label>Legal Guardian Name</label><input id="pt_guardian" placeholder="Guardian full name"></div>
+        <div class="field"><label>Guardian Contact No</label><input id="pt_guardian_contact" placeholder="Phone number"></div>
+        <div class="field"><label>Relationship</label><select id="pt_relationship" data-list="relationships"></select></div>
+      </div>
+
+      <div class="grid two" style="margin-top:10px">
+        <div class="card-box">
+          <h4>Insurance Details – Medical</h4>
+          <div class="grid two">
+            <div class="field"><label>Policy Number</label><input id="med_ins_policy" placeholder="Policy No"></div>
+            <div class="field"><label>Insurance Status</label><select id="med_ins_status" data-list="yesNo"></select></div>
+            <div class="field"><label>Medical Insurance Company</label><input id="med_ins_company" placeholder="Company name"></div>
+            <div class="field"><label>Medical Insurance Expiry Date</label><input type="date" id="med_ins_expiry"></div>
+          </div>
+        </div>
+        <div class="card-box">
+          <h4>Insurance Details – Vehicle</h4>
+          <div class="grid two">
+            <div class="field"><label>Vehicle Plate Number & Code</label><input id="veh_plate" placeholder="e.g. 12345 / A"></div>
+            <div class="field"><label>Insurance Status</label><select id="veh_ins_status" data-list="validExpired"></select></div>
+            <div class="field"><label>Vehicle Insurance Company</label><input id="veh_ins_company" placeholder="Company name"></div>
+            <div class="field"><label>Policy Number</label><input id="veh_ins_policy" placeholder="Policy No"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 2: ASSESSMENT, MANAGEMENT & RESUSCITATION ===================== -->
+    <div id="mpane-clinical" class="main-pane">
+      <div class="primary-tabs">
+        <button id="stab-assessment" class="active" onclick="openSubTab('assessment')">🛏 Patient Assessment</button>
+        <button id="stab-management" onclick="openSubTab('management')">💉 Patient Management</button>
+        <button id="stab-resuscitation" onclick="openSubTab('resuscitation')">❤ Resuscitation Management</button>
+      </div>
+
+      <!-- SUB 2A: ASSESSMENT -->
+      <div id="spane-assessment" class="sub-pane active">
+        <div class="sectionbar">Patient Assessment</div>
+        <div class="grid">
+          <div class="field"><label>General Impression</label><textarea id="ass_impression" placeholder="e.g. Found patient laying supine"></textarea></div>
+          <div class="field"><label>LOC</label><select id="ass_loc" data-list="locOptions"></select></div>
+          <div class="field"><label>Chief Complaint / MOI</label><input id="ass_cc" placeholder="Please enter"></div>
+
+          <div class="field"><label>Airway</label><select id="ass_airway" data-list="airwayStatus"></select></div>
+          <div class="field"><label>Breathing</label><select id="ass_breathing" data-list="breathingStatus"></select></div>
+          <div class="field"><label>Breathing Detail</label><select id="ass_breathing_detail" data-list="breathingDetail"></select></div>
+
+          <div class="field"><label>Circulation</label><select id="ass_circ" data-list="circulationStatus"></select></div>
+          <div class="field"><label>Circulation Pulse</label><select id="ass_circ_pulse" data-list="pulseDetail"></select></div>
+          <div class="field"><label>Resuscitation Required</label>
+            <select id="resRequired" onchange="toggleRes()"><option value="">Please Select</option><option value="Required">Required</option><option value="Not Required">Not Required</option></select>
+          </div>
+        </div>
+
+        <div class="sectionbar">Trauma Assessment (Head-to-Toe)</div>
+        <div class="grid four">
+          <div class="field"><label>Head</label><select id="tr_head" data-list="traumaFindings"></select></div>
+          <div class="field"><label>Pupils</label><select id="tr_pupils" data-list="pupilsOptions"></select></div>
+          <div class="field"><label>Neck</label><select id="tr_neck" data-list="traumaFindings"></select></div>
+          <div class="field"><label>Chest</label><select id="tr_chest" data-list="traumaFindings"></select></div>
+          <div class="field"><label>Abdomen</label><select id="tr_abdomen" data-list="traumaFindings"></select></div>
+          <div class="field"><label>Pelvic / Genitalia</label><select id="tr_pelvic" data-list="traumaFindings"></select></div>
+          <div class="field"><label>Back</label><select id="tr_back" data-list="traumaFindings"></select></div>
+          <div class="field"><label>PMS Overall Note</label><input id="tr_pms_note" placeholder="Normal / Intact"></div>
+        </div>
+        <div class="grid two" style="margin-top:8px">
+          <div class="card-box">
+            <h4>Upper EXT (Left / Right + PMS)</h4>
+            <div class="grid two">
+              <div class="field"><label>Upper EXT Left</label><select id="tr_uext_l" data-list="traumaFindings"></select></div>
+              <div class="field"><label>Upper EXT Right</label><select id="tr_uext_r" data-list="traumaFindings"></select></div>
+              <div class="field"><label>Upper EXT Left PMS</label><select id="tr_uext_lpms" data-list="pmsStatus"></select></div>
+              <div class="field"><label>Upper EXT Right PMS</label><select id="tr_uext_rpms" data-list="pmsStatus"></select></div>
+            </div>
+          </div>
+          <div class="card-box">
+            <h4>Lower EXT (Left / Right + PMS)</h4>
+            <div class="grid two">
+              <div class="field"><label>Lower EXT Left</label><select id="tr_lext_l" data-list="traumaFindings"></select></div>
+              <div class="field"><label>Lower EXT Right</label><select id="tr_lext_r" data-list="traumaFindings"></select></div>
+              <div class="field"><label>Lower EXT Left PMS</label><select id="tr_lext_lpms" data-list="pmsStatus"></select></div>
+              <div class="field"><label>Lower EXT Right PMS</label><select id="tr_lext_rpms" data-list="pmsStatus"></select></div>
+            </div>
+          </div>
+        </div>
+        <div class="field full" style="margin-top:8px"><label>Trauma Assessment Comments</label><textarea id="tr_comments" placeholder="Additional findings"></textarea></div>
+
+        <div class="sectionbar">History of Present Illness (OPQRST / SAMPLE)</div>
+        <div class="grid two">
+          <div class="field">
+            <label>History of Present Illness</label>
+            <select id="hpi_type" data-list="hpiTypes"></select>
+          </div>
+          <div class="field"><label>History of Present Illness Comments</label><input id="hpi_comments" placeholder="Describe pain / complaint"></div>
+        </div>
+        <div class="grid four" style="margin-top:8px">
+          <div class="field"><label><b>O</b>nset</label><input id="hpi_o"></div>
+          <div class="field"><label><b>P</b>rovocation</label><input id="hpi_p"></div>
+          <div class="field"><label><b>Q</b>uality</label><input id="hpi_q"></div>
+          <div class="field"><label><b>R</b>adiation</label><input id="hpi_r"></div>
+          <div class="field"><label><b>S</b>everity</label><input id="hpi_s"></div>
+          <div class="field"><label><b>T</b>ime</label><input id="hpi_t"></div>
+          <div class="field"><label><b>S</b>igns & Symptoms</label><input id="hpi_ss"></div>
+          <div class="field"><label><b>A</b>llergies</label><input id="hpi_a"></div>
+          <div class="field"><label><b>M</b>edications</label><input id="hpi_m"></div>
+          <div class="field"><label><b>P</b>ast Medical History</label><input id="hpi_pmh"></div>
+          <div class="field"><label><b>L</b>ast Oral Intake</label><input id="hpi_l"></div>
+          <div class="field"><label><b>E</b>vent</label><input id="hpi_e"></div>
+        </div>
+
+        <div class="sectionbar gold">Vital Signs</div>
+        <div class="tbl-wrap">
+          <table id="tbl-vitals">
+            <thead>
+              <tr><th>Time</th><th>AVPU</th><th>BP</th><th>Pulse</th><th>R.R</th><th>SpO2 %</th><th>RBS</th><th>GCS</th><th>ECG Rhythm</th><th>APGAR</th><th>Burn (BSA %)</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button class="btn sm" onclick="addVitalRow()">+ Add Vital Signs</button>
+
+        <div class="sectionbar">Field Impression</div>
+        <div class="field"><textarea id="field_impression" placeholder="Please enter field impression"></textarea></div>
+
+        <div class="sectionbar">Accident Details & Transport Decision</div>
+        <div class="grid four">
+          <div class="field"><label>Impacted Person</label><select id="tr_impacted" data-list="impactedPerson"></select></div>
+          <div class="field"><label>Severity of Accident</label><select id="tr_severity" data-list="accidentSeverity"></select></div>
+          <div class="field"><label>Seatbelt</label><select id="tr_seatbelt" data-list="yesNo"></select></div>
+          <div class="field"><label>Child Seatbelt</label><select id="tr_child_seatbelt" data-list="yesNo"></select></div>
+          <div class="field"><label>Airbag</label><select id="tr_airbag" data-list="yesNo"></select></div>
+          <div class="field"><label>Helmet</label><select id="tr_helmet" data-list="yesNo"></select></div>
+          <div class="field"><label>Pregnancy</label><select id="tr_pregnancy" data-list="yesNo"></select></div>
+          <div class="field"><label>Pregnancy Weeks</label><input id="tr_preg_weeks" placeholder="Weeks (if applicable)"></div>
+        </div>
+
+        <div class="card-box" style="margin-top:8px">
+          <h4>Accident Picture (Training Attachment)</h4>
+          <input type="file" id="acc_pic" accept="image/*" multiple onchange="handlePicPreview(this)">
+          <div id="acc_pic_list" class="img-preview"></div>
+        </div>
+
+        <div class="grid four" style="margin-top:8px">
+          <div class="field"><label>Transport Category</label><select id="tr_cat" data-list="transportCategory"></select></div>
+          <div class="field"><label>Triage Color</label><select id="tr_color" data-list="triageColor"></select></div>
+          <div class="field"><label>Transport Type</label><select id="tr_type" data-list="transportType"></select></div>
+          <div class="field"><label>Location Type</label><select id="tr_loc_type" data-list="locationType"></select></div>
+          <div class="field wide"><label>Health Care Facility Type</label><select id="tr_hcf_type" data-list="facilityTypes"></select></div>
+          <div class="field wide"><label>Health Care Facility Name</label><input id="tr_hcf_name" placeholder="e.g. Saham Poly Clinic / Sohar Hospital"></div>
+        </div>
+
+        <div class="sectionbar">Non Transport Category</div>
+        <div class="radios">
+          <label><input type="radio" name="nontrans" value="Assist Only"> Assist Only</label>
+          <label><input type="radio" name="nontrans" value="Call Cancelled"> Call Cancelled</label>
+          <label><input type="radio" name="nontrans" value="Stand by"> Stand by</label>
+          <label><input type="radio" name="nontrans" value="Refused"> Refused</label>
+          <label><input type="radio" name="nontrans" value="No PT Found"> No PT Found</label>
+          <label><input type="radio" name="nontrans" value="No Medical Care Required"> No Medical Care Required</label>
+          <label><input type="radio" name="nontrans" value="PDOA"> PDOA</label>
+        </div>
+      </div>
+
+      <!-- SUB 2B: MANAGEMENT -->
+      <div id="spane-management" class="sub-pane">
+        <div class="sectionbar green">Patient Management</div>
+        <div class="grid">
+          <div class="card-box">
+            <h4>Airway</h4>
+            <div class="field"><label>Device / Intervention</label><select id="m_airway" data-list="mgmtAirway"></select></div>
+            <div class="field"><label>Size / Detail</label><input id="m_airway_size" placeholder="Size / Notes"></div>
+            <div class="field"><label>Done by</label><input id="m_airway_by" placeholder="Crew Force No / Name"></div>
+          </div>
+          <div class="card-box">
+            <h4>Oxygen Delivery</h4>
+            <div class="field"><label>Delivery Method</label><select id="m_o2" data-list="mgmtOxygen"></select></div>
+            <div class="field"><label>Type / Flow (Adult/Pediatric / LPM)</label><input id="m_o2_size" placeholder="e.g. Pediatric / 6 LPM"></div>
+            <div class="field"><label>Done by</label><input id="m_o2_by" placeholder="Crew Force No / Name"></div>
+          </div>
+          <div class="card-box">
+            <h4>Immobilization</h4>
+            <div class="field"><label>Device</label><select id="m_immob" data-list="mgmtImmob"></select></div>
+            <div class="field"><label>Size / Detail</label><input id="m_immob_size" placeholder="e.g. C.Collar Pediatric / LBB"></div>
+            <div class="field"><label>Done by</label><input id="m_immob_by" placeholder="Crew Force No / Name"></div>
+          </div>
+          <div class="card-box">
+            <h4>Splinting</h4>
+            <div class="field"><label>Type</label><select id="m_splint" data-list="mgmtSplint"></select></div>
+            <div class="field"><label>Site / Detail</label><input id="m_splint_site" placeholder="e.g. Left forearm"></div>
+            <div class="field"><label>Done by</label><input id="m_splint_by" placeholder="Crew Force No / Name"></div>
+          </div>
+          <div class="card-box">
+            <h4>Electrical Intervention</h4>
+            <div class="field"><label>Intervention</label><select id="m_elec" data-list="mgmtElectrical"></select></div>
+            <div class="field"><label>Time / Energy / Current</label><input id="m_elec_detail" placeholder="e.g. 200J / Time"></div>
+            <div class="field"><label>Done by</label><input id="m_elec_by" placeholder="Crew Force No / Name"></div>
+          </div>
+          <div class="card-box">
+            <h4>Others</h4>
+            <div class="field"><label>Other Intervention</label><select id="m_others" data-list="mgmtOthers"></select></div>
+            <div class="field"><label>Time / Notes</label><input id="m_others_note" placeholder="Notes"></div>
+            <div class="field"><label>Done by</label><input id="m_others_by" placeholder="Crew Force No / Name"></div>
+          </div>
+        </div>
+
+        <div class="sectionbar green">I.V / IO / IM Access</div>
+        <div class="tbl-wrap">
+          <table id="tbl-ivio">
+            <thead>
+              <tr><th>Access Type</th><th>Site</th><th>Time</th><th>Size (G)</th><th>Attempt No</th><th>Done by</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button class="btn sm green" onclick="addIVRow()">+ Add I.V / IO / IM</button>
+
+        <div class="sectionbar green">Medications Details</div>
+        <div class="tbl-wrap">
+          <table id="tbl-meds">
+            <thead>
+              <tr><th>Time</th><th>Medication</th><th>Dose</th><th>Route</th><th>Given by</th><th>Narcotic Form?</th><th>Signature</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button class="btn sm green" onclick="addMedRow()">+ Add Medication</button>
+
+        <div class="sectionbar">Narrative & Outcome</div>
+        <div class="grid two">
+          <div class="field full"><label>Narrative</label><textarea id="mgmt_narrative" style="min-height:95px" placeholder="Chronological clinical narrative"></textarea></div>
+        </div>
+        <div class="radios" style="margin:6px 0">
+          <b>Patient Outcome:</b>
+          <label><input type="radio" name="outcome" value="Stable"> Stable</label>
+          <label><input type="radio" name="outcome" value="Unstable"> Unstable</label>
+          <label><input type="radio" name="outcome" value="Improve"> Improve</label>
+          <label><input type="radio" name="outcome" value="Deteriorated"> Deteriorated</label>
+          <label><input type="radio" name="outcome" value="Dead"> Dead</label>
+        </div>
+        <div class="grid four">
+          <div class="field wide"><label>Written by</label><input id="mgmt_written_by" placeholder="Force No / Name"></div>
+          <div class="field wide"><label>Signature (Type or Sign)</label><div class="rowline" style="padding:0"><input id="mgmt_written_sig" style="flex:1" placeholder="Signature"><button class="sig-btn" onclick="signField('mgmt_written_sig')">✍ Sign</button></div></div>
+          <div class="field wide"><label>Received By</label><input id="mgmt_received_by" placeholder="Receiving staff name"></div>
+          <div class="field wide"><label>Signature (Type or Sign)</label><div class="rowline" style="padding:0"><input id="mgmt_received_sig" style="flex:1" placeholder="Signature"><button class="sig-btn" onclick="signField('mgmt_received_sig')">✍ Sign</button></div></div>
+        </div>
+      </div>
+
+      <!-- SUB 2C: RESUSCITATION -->
+      <div id="spane-resuscitation" class="sub-pane">
+        <div class="sectionbar red">Suspected Cause of Arrest</div>
+        <div class="radios">
+          <label><input type="radio" name="res_cause" value="Cardiorespiratory Arrest"> Cardiorespiratory Arrest</label>
+          <label><input type="radio" name="res_cause" value="Trauma"> Trauma</label>
+          <label><input type="radio" name="res_cause" value="Electrical Shock"> Electrical Shock</label>
+          <label><input type="radio" name="res_cause" value="Suicide"> Suicide</label>
+          <label><input type="radio" name="res_cause" value="Drugs / Poison"> Drugs / Poison</label>
+          <label><input type="radio" name="res_cause" value="Drowning"> Drowning</label>
+          <label><input type="radio" name="res_cause" value="Terminal Illness"> Terminal Illness</label>
+        </div>
+
+        <div class="sectionbar red">Pre EMS Arrival Information</div>
+        <div class="grid four">
+          <div class="field"><label>Witnessed Status</label><select id="res_witness" data-list="witnessOptions"></select></div>
+          <div class="field"><label>Estimated Down Time</label><input id="res_downtime" placeholder="Minutes"></div>
+          <div class="field"><label>CPR in Progress</label><select id="res_cpr_prog" data-list="yesNo"></select></div>
+          <div class="field"><label>Time Initiated</label><input type="time" id="res_cpr_time"></div>
+          <div class="field"><label>AED Applied</label><select id="res_aed" data-list="yesNo"></select></div>
+          <div class="field"><label>AED Applied by</label><input id="res_aed_by" placeholder="Name / Role"></div>
+          <div class="field"><label>AED Time</label><input type="time" id="res_aed_time"></div>
+        </div>
+
+        <div class="sectionbar red">Airway Indication & Procedures</div>
+        <div class="grid four">
+          <div class="field"><label>Gag Reflex</label><select id="res_gag" data-list="presentAbsent"></select></div>
+          <div class="field"><label>Clear Airway</label><select id="res_clear" data-list="yesNo"></select></div>
+          <div class="field"><label>Suctioned</label><select id="res_suction" data-list="yesNo"></select></div>
+          <div class="field"><label>Device / Tube Type</label><select id="res_tube" data-list="mgmtAirway"></select></div>
+          <div class="field"><label>Location Performed</label><select id="res_loc" data-list="sceneEnroute"></select></div>
+          <div class="field"><label>Number of Attempts</label><input type="number" id="res_attempts" min="0"></div>
+        </div>
+
+        <div class="sectionbar red">Airway Placement Confirmation – Modes</div>
+        <div class="grid four">
+          <div class="field"><label>Direct Cord Visualization</label><select id="res_cord" data-list="yesNo"></select></div>
+          <div class="field"><label>Bilateral Breath Sound</label><select id="res_breath" data-list="breathSounds"></select></div>
+          <div class="field"><label>Pulse Oximetry (%)</label><input id="res_spo2" placeholder="%"></div>
+          <div class="field"><label>Waveform Capnography</label><select id="res_capno" data-list="yesNo"></select></div>
+          <div class="field"><label>CO2 Detector</label><select id="res_co2" data-list="appliedNot"></select></div>
+        </div>
+
+        <div class="sectionbar red">Resuscitation Treatment / Intervention Log</div>
+        <div class="tbl-wrap">
+          <table id="tbl-res-treat">
+            <thead>
+              <tr><th>Time</th><th>B/P</th><th>P</th><th>R.R</th><th>Rhythm</th><th>Ventilation</th><th>CPR</th><th>Defibrillation</th><th>Medication</th><th>Response (ROSC)</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button class="btn sm red" onclick="addResRow()">+ Add Intervention Row</button>
+
+        <div class="sectionbar red">Narrative, Outcome & MD Comments</div>
+        <div class="field"><label>Resuscitation Narrative</label><textarea id="res_narrative" style="min-height:85px"></textarea></div>
+        <div class="radios" style="margin:6px 0">
+          <b>Patient Outcome:</b>
+          <label><input type="radio" name="res_outcome" value="Unchanged"> Unchanged</label>
+          <label><input type="radio" name="res_outcome" value="ROSC"> ROSC</label>
+          <label><input type="radio" name="res_outcome" value="Dead"> Dead</label>
+        </div>
+        <div class="grid four">
+          <div class="field"><label>Written by</label><input id="res_written_by"></div>
+          <div class="field"><label>Signature</label><input id="res_written_sig"></div>
+          <div class="field"><label>Received By</label><input id="res_received_by"></div>
+          <div class="field"><label>Signature</label><input id="res_received_sig"></div>
+          <div class="field full"><label>MD Comments</label><textarea id="res_md_comments" placeholder="Medical Director comments"></textarea></div>
+          <div class="field wide"><label>MD Signature</label><input id="res_md_sig"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 3: STAFF DATA ===================== -->
+    <div id="mpane-staff" class="main-pane">
+      <div class="sectionbar navy">
+        <span>Staff Data (Crew, Supervisor & Medical Director)</span>
+        <button class="btn sm cyan" onclick="addStaffRow()">+ Add Staff</button>
+      </div>
+      <div class="note info">يشمل هذا القسم EMT1 وEMT2 ومشغل الإسعاف والطالب (Student ID) والمشرف المناوب (Duty EMS Supervisor) والمدير الطبي المناوب (Duty Medical Director) مع حالة Called / Attended.</div>
+      <div class="tbl-wrap">
+        <table id="tbl-staff">
+          <thead>
+            <tr><th class="navy">Role / Staff</th><th class="navy">ID (Force Number / Student ID)</th><th class="navy">Name</th><th class="navy">Called / Attended</th><th class="navy">Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 4: FORMS & SUBMIT ===================== -->
+    <div id="mpane-forms" class="main-pane">
+      <div class="sectionbar navy">Additional Forms</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th class="navy">S.No</th><th class="navy">Form Name</th><th class="navy">PCR No</th><th class="navy">Status</th><th class="navy">Action</th></tr>
+          </thead>
+          <tbody class="tbl-center">
+            <tr>
+              <td>1</td><td>Personal Belonging (PB)</td><td class="pcr-no-cell">PCR27029</td><td id="st-pb">Not Opened</td>
+              <td><button class="btn sm cyan" onclick="openModal('modal-pb')">Open Form</button></td>
+            </tr>
+            <tr>
+              <td>2</td><td>Refusal of Care</td><td class="pcr-no-cell">PCR27029</td><td id="st-refusal">Not Opened</td>
+              <td><button class="btn sm blue" onclick="openModal('modal-refusal')">Open Form</button></td>
+            </tr>
+            <tr>
+              <td>3</td><td>PDOA (Presumed Dead on Arrival)</td><td class="pcr-no-cell">PCR27029</td><td id="st-pdoa">Not Opened</td>
+              <td><button class="btn sm red" onclick="openModal('modal-pdoa')">Open Form</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sectionbar gold">Narcotic Log</div>
+      <div class="tbl-wrap">
+        <table id="tbl-narcotic">
+          <thead>
+            <tr><th>#</th><th>PCR No</th><th>Drug Name</th><th>Dose Given / Wasted</th><th>Witness</th><th>Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button class="btn sm gold" onclick="addNarcoticRow()">+ Add Narcotic Entry</button>
+
+      <div class="sectionbar green" style="margin-top:16px">Review & Submit Summary</div>
+      <div id="review-summary" class="card-box" style="margin-bottom:10px">
+        اضغط على <b>"Generate Review"</b> للتحقق من اكتمال الحقول الأساسية قبل الإرسال التجريبي.
+      </div>
+      <div class="rowline">
+        <button class="btn blue" onclick="generateReview()">Generate Review</button>
+        <button class="btn green" onclick="submitTrainingPCR()">Submit Training PCR</button>
+        <button class="btn gray" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <div class="actions">
+    <button class="btn gray" onclick="showScreen('incidents')">Back to Incidents</button>
+    <div class="rowline" style="padding:0;gap:8px">
+      <button class="btn gold" onclick="saveLocal()">Save Locally</button>
+      <button class="btn blue" onclick="prevMainTab()">Previous</button>
+      <button class="btn green" onclick="nextMainTab()">Next</button>
+    </div>
+  </div>
+</div><!-- /report -->
+
+<div class="footer">
+  <span>Civil Defence and Ambulance Authority · General Directorate of Ambulance · Training Simulator</span>
+  <span>SIMULATION ONLY · Local Offline Single-File Build</span>
 </div>
-<div id="management" class="pane">
-<div class="sectionbar">Patient Management</div>
-<div class="grid four">
-<div class="field"><label>Airway</label><select><option>Please Select</option><option>OPA</option><option>NPA</option><option>Combi</option><option>ETT</option><option>LMA</option><option>N/A</option></select></div>
-<div class="field"><label>Oxygen</label><select><option>Please Select</option><option>Nasal</option><option>SFM</option><option>NRM</option><option>BVM</option><option>N/A</option></select></div>
-<div class="field"><label>Immobilization</label><select><option>Please Select</option><option>C. Collar</option><option>KED</option><option>LBB</option><option>Scoop</option><option>N/A</option></select></div>
-<div class="field"><label>Splinting</label><select><option>Please Select</option><option>Rigid</option><option>Traction</option><option>N/A</option></select></div>
-<div class="field"><label>Electrical Intervention</label><select><option>Please Select</option><option>AED</option><option>Defibrillation</option><option>Cardioversion</option><option>TCP (Pacing)</option><option>N/A</option></select></div>
-<div class="field"><label>I.V / IO / IM</label><select><option>Please Select</option><option>IV</option><option>IO</option><option>IM</option><option>N/A</option></select></div>
-<div class="field"><label>Others</label><select><option>Please Select</option><option>Bandage</option><option>Cold Pack</option><option>Assist Delivery</option><option>Warming</option><option>Cooling</option><option>Bleeding Control</option><option>Burn Care</option><option>Irrigation</option><option>Suction</option><option>NGT</option><option>Stair Chair</option></select></div>
 </div>
-<div class="sectionbar gold">Medications Detail</div><table id="meds"><thead><tr><th>Time</th><th>Medication</th><th>Dose</th><th>Route</th><th>Administered by</th><th>Signature</th></tr></thead><tbody><tr><td><input type="time"></td><td><input></td><td><input></td><td><select><option></option><option>PO</option><option>IV</option><option>IM</option><option>IN</option></select></td><td><input></td><td><input></td></tr></tbody></table><button class="btn" onclick="addMed()">+ Add medication row</button>
-<div class="sectionbar">Narrative</div><div class="field"><textarea style="min-height:100px" placeholder="Narrative"></textarea></div>
-<div class="sectionbar">Patient Outcome</div><div class="radios"><label><input type="radio" name="outcome"> Stable</label><label><input type="radio" name="outcome"> Unstable</label><label><input type="radio" name="outcome"> Improve</label><label><input type="radio" name="outcome"> Deteriorated</label><label><input type="radio" name="outcome"> Dead</label></div>
-<div class="grid"><div class="field"><label>Written by</label><input></div><div class="field"><label>Signature</label><input></div><div class="field"><label>Received By</label><input></div><div class="field"><label>Signature</label><input></div></div>
+
+<!-- MODAL: PERSONAL BELONGINGS -->
+<div id="modal-pb" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head"><span>PATIENT BELONGINGS FORM (PB)</span><button class="modal-close" onclick="closeModal('modal-pb')">×</button></div>
+    <div class="modal-body">
+      <div class="grid three">
+        <div class="field"><label>Incident No</label><input id="pb_inc" readonly></div>
+        <div class="field"><label>Station</label><input id="pb_station" placeholder="Station"></div>
+        <div class="field"><label>Location</label><input id="pb_loc" placeholder="Location"></div>
+        <div class="field"><label>Civil ID No</label><input id="pb_civil"></div>
+        <div class="field"><label>Patient Name</label><input id="pb_name"></div>
+        <div class="field"><label>Mobile Number</label><input id="pb_mobile"></div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:10px">
+        <table id="tbl-pb">
+          <thead><tr><th>S.No</th><th>Description</th><th>Quantity</th><th>Remarks</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button class="btn sm blue" onclick="addPBRow()">+ Add Item</button>
+      <div class="grid two" style="margin-top:12px">
+        <div class="card-box">
+          <h4>COLLECTED BY</h4>
+          <div class="field"><label>Ambulance Crew</label><input id="pb_col_crew"></div>
+          <div class="field"><label>Force No</label><input id="pb_col_force"></div>
+          <div class="field"><label>Signature</label><input id="pb_col_sig"></div>
+          <div class="field"><label>Witness</label><input id="pb_witness"></div>
+          <div class="field"><label>Witness Force / Civil ID</label><input id="pb_wit_id"></div>
+        </div>
+        <div class="card-box">
+          <h4>HANDED OVER TO</h4>
+          <div class="field"><label>Name</label><input id="pb_ho_name"></div>
+          <div class="field"><label>Civil / Work ID No</label><input id="pb_ho_id"></div>
+          <div class="field"><label>Designation</label><input id="pb_ho_desig"></div>
+          <div class="field"><label>Receiving Facility</label><input id="pb_ho_fac"></div>
+          <div class="field"><label>Signature</label><input id="pb_ho_sig"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('modal-pb')">Close</button>
+      <button class="btn green" onclick="markFormSaved('st-pb','modal-pb','Personal Belongings saved')">Save Form</button>
+    </div>
+  </div>
 </div>
-<div id="resuscitation" class="pane">
-<div class="sectionbar red">Suspected Cause Of Arrest</div><div class="radios"><label><input type="radio" name="cause"> Cardiorespiratory Arrest</label><label><input type="radio" name="cause"> Trauma</label><label><input type="radio" name="cause"> Electrical Shock</label><label><input type="radio" name="cause"> Suicide</label><label><input type="radio" name="cause"> Drugs / Poison</label><label><input type="radio" name="cause"> Drowning</label><label><input type="radio" name="cause"> Terminal illness</label></div>
-<div class="sectionbar red">Pre EMS Arrival Information</div><div class="grid four"><div class="field"><label>Pre EMS Arrival</label><select><option>Please Select</option><option>Witness</option><option>Unwitnessed</option><option>Unknown</option></select></div><div class="field"><label>Estimated down time</label><input></div><div class="field"><label>CPR Progress</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>Time initiated</label><input type="time"></div><div class="field"><label>AED Applied</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>Applied by</label><input></div><div class="field"><label>Time</label><input type="time"></div></div>
-<div class="sectionbar red">Airway Indication & Procedures</div><div class="grid four"><div class="field"><label>Gag Reflex</label><select><option>Please Select</option><option>Present</option><option>Absent</option></select></div><div class="field"><label>Clear airway</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>Suctioned</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>Tube Type</label><select><option>Please Select</option><option>OPA</option><option>NPA</option><option>ETT</option><option>LMA</option><option>BVM</option><option>Combi</option></select></div><div class="field"><label>Location Performed</label><select><option>Please Select</option><option>On Scene</option><option>Enroute</option></select></div><div class="field"><label>Number Of Attempts</label><input type="number"></div></div>
-<div class="sectionbar red">Airway Placement Confirmation – Modes</div><div class="grid four"><div class="field"><label>Direct cord visualization</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>Bilateral Breath Sound</label><select><option>Please Select</option><option>Equal</option><option>Unequal</option><option>Absent</option></select></div><div class="field"><label>Pulse Oximetry</label><input></div><div class="field"><label>Waveform Capnography</label><select><option>Please Select</option><option>Yes</option><option>No</option></select></div><div class="field"><label>CO2 Detector</label><select><option>Please Select</option><option>Applied</option><option>Not Applied</option></select></div></div>
-<div class="sectionbar red">Treatment / Intervention</div><table id="treat"><thead><tr><th>Time</th><th>B/P</th><th>P</th><th>R.R</th><th>Rhythm</th><th>Ventilation</th><th>CPR</th><th>Defibrillation</th><th>Medication</th><th>Response (ROSC)</th></tr></thead><tbody><tr><td><input type="time"></td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td></tr></tbody></table><button class="btn" onclick="addTreat()">+ Add treatment row</button>
-<div class="sectionbar">Narrative</div><div class="field"><textarea style="min-height:90px"></textarea></div><div class="sectionbar red">Patient Outcome</div><div class="radios"><label><input type="radio" name="resout"> Unchanged</label><label><input type="radio" name="resout"> ROSC</label><label><input type="radio" name="resout"> Dead</label></div>
-<div class="grid"><div class="field"><label>Written by</label><input></div><div class="field"><label>Signature</label><input></div><div class="field"><label>Received By</label><input></div><div class="field"><label>Signature</label><input></div><div class="field wide"><label>MD Comments</label><textarea></textarea></div></div>
+
+<!-- MODAL: REFUSAL -->
+<div id="modal-refusal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head"><span>REFUSAL OF CARE / TRANSPORT FORM</span><button class="modal-close" onclick="closeModal('modal-refusal')">×</button></div>
+    <div class="modal-body">
+      <div class="note">Training Simulation: توثيق رفض العلاج أو النقل وتفهّم المخاطر.</div>
+      <div class="grid two">
+        <div class="field"><label>Patient / Guardian Name</label><input id="ref_name"></div>
+        <div class="field"><label>Civil ID / Passport</label><input id="ref_id"></div>
+        <div class="field full"><label>Reason for Refusal</label><textarea id="ref_reason"></textarea></div>
+        <div class="field"><label>Risks Explained?</label><select id="ref_risks" data-list="yesNo"></select></div>
+        <div class="field"><label>Decision Capacity Verified?</label><select id="ref_cap" data-list="yesNo"></select></div>
+        <div class="field"><label>Patient / Guardian Signature</label><input id="ref_pt_sig"></div>
+        <div class="field"><label>Witness Signature</label><input id="ref_wit_sig"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('modal-refusal')">Close</button>
+      <button class="btn green" onclick="markFormSaved('st-refusal','modal-refusal','Refusal form saved')">Save Form</button>
+    </div>
+  </div>
 </div>
+
+<!-- MODAL: PDOA -->
+<div id="modal-pdoa" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head" style="background:var(--red-dark)"><span>PDOA (PRESUMED DEAD ON ARRIVAL) FORM</span><button class="modal-close" onclick="closeModal('modal-pdoa')">×</button></div>
+    <div class="modal-body">
+      <div class="grid three">
+        <div class="field"><label>Time Confirmed</label><input type="time" id="pdoa_time"></div>
+        <div class="field"><label>Confirmed By (MD / Officer)</label><input id="pdoa_by"></div>
+        <div class="field"><label>Police Notified?</label><select id="pdoa_rop" data-list="yesNo"></select></div>
+        <div class="field full"><label>Signs of Irreversible Death / Findings</label><textarea id="pdoa_findings" placeholder="e.g. Rigor mortis, lividity, decapitation"></textarea></div>
+        <div class="field wide"><label>Receiving Authority / Station</label><input id="pdoa_auth"></div>
+        <div class="field"><label>Signature</label><input id="pdoa_sig"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('modal-pdoa')">Close</button>
+      <button class="btn green" onclick="markFormSaved('st-pdoa','modal-pdoa','PDOA form saved')">Save Form</button>
+    </div>
+  </div>
 </div>
-<div class="actions"><button class="btn gray" onclick="show('incidents')">Back to Incidents</button><span><button class="btn gold" onclick="alert('Training data saved in this session')">Save</button> <button class="btn green" onclick="subNext()">Next section</button></span></div>
-</div>
-<div class="footer"><span>Civil Defence and Ambulance Authority · Training interface</span><span>SIMULATION ONLY · Not an official operational system</span></div>
-</div>
+
+<div id="toast" class="toast"></div>
+
 <script>
-function show(id){document.querySelectorAll('body>.app>.pane').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
-function login(){if(document.getElementById('username').value==='trainee'&&document.getElementById('password').value==='training')show('home');else alert('Use trainee / training')}
-function sub(id){['assessment','management','resuscitation'].forEach(x=>{document.getElementById(x).classList.toggle('active',x===id);document.getElementById('tab-'+x).classList.toggle('active',x===id)});window.scrollTo({top:0,behavior:'smooth'})}
-function subNext(){let active=['assessment','management','resuscitation'].find(x=>document.getElementById(x).classList.contains('active'));let next={assessment:'management',management:'resuscitation',resuscitation:'assessment'}[active];sub(next)}
-function toggleRes(){if(document.getElementById('resRequired').value==='Required'){sub('resuscitation')}}
-function addVital(){let t=document.querySelector('#vitals tbody'),r=t.insertRow();for(let i=0;i<11;i++){let c=r.insertCell();let e=document.createElement(i===1||i===8?'select':'input');if(e.tagName==='SELECT'){['','Alert','Voice','Pain','Unresponsive'].forEach(v=>{let o=document.createElement('option');o.text=v;e.add(o)})}c.append(e)}}
-function addMed(){let r=document.querySelector('#meds tbody').insertRow();for(let i=0;i<6;i++){let c=r.insertCell(),e=document.createElement('input');c.append(e)}}
-function addTreat(){let r=document.querySelector('#treat tbody').insertRow();for(let i=0;i<10;i++){let c=r.insertCell(),e=document.createElement('input');c.append(e)}}
-</script></body></html>
+/* =========================================================================
+   1) EDITABLE DROPDOWN CONFIGURATION (Single Source for Future Updates)
+   ========================================================================= */
+const DROPDOWNS = {
+  yesNo: ["Please Select","Yes","No"],
+  validExpired: ["Please Select","Valid","Expired"],
+  presentAbsent: ["Please Select","Present","Absent"],
+  appliedNot: ["Please Select","Applied","Not Applied"],
+  sceneEnroute: ["Please Select","On Scene","Enroute"],
+  witnessOptions: ["Please Select","Witnessed","Unwitnessed","Unknown"],
+  breathSounds: ["Please Select","Equal","Unequal","Absent"],
+  genders: ["Please Select","Male","Female"],
+  nationalities: ["Please Select","Omani","Other GCC","Expatriate","Unknown"],
+  relationships: ["Please Select","Parent","Spouse","Sibling","Relative","Friend","Other"],
+  governorates: ["Please Select","Muscat","AL-Batinah North","AL-Batinah South","Al-Dakhiliyah","Al-Dhahirah","Al-Buraimi","Al-Sharqiyah North","Al-Sharqiyah South","Al-Wusta","Dhofar","Musandam"],
+  wilayats: ["Please Select","Saham","Sohar","Al-Suwaiq","Shinas","Liwa","Al-Khabourah","Seeb","Bawshar","Muttrah","Salalah","Nizwa","Ibri","Other"],
+  stations: ["Please Select","Saham Civil Defence and Ambulance","Al Suwaiq Civil Defence and Ambulance","Sohar Ambulance Station","Training Station","Other"],
+  callTypes: ["Please Select","EMS-Trauma","EMS-Medical","Land transportation accidents","Obstetric / Pediatric","Transfer","Training"],
+  callCategories: ["Please Select","Others Injuries","Falls","Motorcycles","Vehicle Collision","Cardiac","Respiratory","Neurological","Trauma"],
+  callSubCategories: ["Please Select","Unknown mechanism or injury","Fall from same level","Roll over","Pedestrian","Chest Pain","SOB","Other"],
+  factorsEMS: ["Please Select","None","Traffic","Weather","Access Delay","Crowd","Unsafe Scene","Other"],
+  additionalResources: ["Please Select","None","Royal Oman Police","Civil Defence / Fire","Air Ambulance","Red Crescent / Other"],
+  locOptions: ["Please Select","Conscious","Alert","Voice","Pain","Unresponsive"],
+  airwayStatus: ["Please Select","Clear","Patent","Compromised","Obstructed"],
+  breathingStatus: ["Please Select","Normal","Abnormal","Labored","Apnoea"],
+  breathingDetail: ["Please Select","Equal Air Entry Both Side","Decreased Left","Decreased Right","Wheezing","Crackles","Absent"],
+  circulationStatus: ["Please Select","Normal","Pulse(Peripheral)","Pulse(Central)","Abnormal","Absent"],
+  pulseDetail: ["Please Select","Regular","Irregular","Weak","Strong","Thready","Absent"],
+  traumaFindings: ["Please Select","NO DCAP BTLS","Deformity","Contusion","Abrasion","Puncture","Burn","Tenderness","Laceration","Swelling","Abnormal"],
+  pupilsOptions: ["Please Select","Equal","Unequal","Fixed","Dilated","Constricted"],
+  pmsStatus: ["Please Select","Intact / Normal","Decreased","Absent"],
+  hpiTypes: ["Please Select","Pain (Trauma)","Pain (Medical)","No Pain"],
+  avpuShort: ["","Alert","Voice","Pain","Unresponsive"],
+  ecgRhythm: ["Please Select","3L","12L","NSR","Sinus Tachycardia","Sinus Bradycardia","AFib","VT","VF","PEA","Asystole"],
+  impactedPerson: ["Please Select","Driver","Front Passenger","Rear Passenger","Pedestrian","Cyclist","Other"],
+  accidentSeverity: ["Please Select","Significant","Non-Significant"],
+  transportCategory: ["Please Select","Transport","Non-Transport"],
+  triageColor: ["Please Select","Red","Yellow","Green","Black"],
+  transportType: ["Please Select","Ground Transport","Air Transport","Sea Transport"],
+  locationType: ["Please Select","Residence / House","Road","Public Place","Work Place","School","Other"],
+  facilityTypes: ["Please Select","Government Health Facility","Private Health Facility","Military / ROP Hospital"],
+  mgmtAirway: ["Please Select","None","OPA","NPA","Combi","ETT","LMA","BVM","N/A"],
+  mgmtOxygen: ["Please Select","None","Nasal","SFM","NRM","BVM","N/A"],
+  mgmtImmob: ["Please Select","None","C.COLLAR","KED","LBB","Scoop","C.COLLAR + LBB","N/A"],
+  mgmtSplint: ["Please Select","None","Rigid","Traction","Air/Vacuum","Sling","N/A"],
+  mgmtElectrical: ["Please Select","None","AED","Defibrillation","Cardioversion","TCP (Pacing)","N/A"],
+  mgmtOthers: ["Please Select","None","Bandage","Cold Pack","Assist Delivery","Warming","Cooling","Bleeding Control","Burn Care","Irrigation","Suction","NGT","Stair Chair"],
+  ivioTypes: ["Please Select","IV","IO","IM"],
+  routes: ["","PO","IV","IM","IO","IN","SC","SL","INH"],
+  staffRoles: ["EMT1","EMT2","EMT / EMT Advanced","Ambulance Operator","Student","EMS Supervisor / Officer","Medical Director"],
+  calledAttended: ["","Called","Attended","Called & Attended","N/A"]
+};
+
+const DEFAULT_STAFF = [
+  {role:"Medical Director", id:"P1/8090", name:"Dr. Hamood Salim Said Al-Hajri", status:""},
+  {role:"EMS Supervisor / Officer", id:"P1/5433", name:"Jamal Rashid Brik Al-Hosani", status:""},
+  {role:"EMT1", id:"P2/17403", name:"Rashid Said Salim Al-Saidi", status:""},
+  {role:"EMT2", id:"P2/24518", name:"Mohammed Saif Said Al-Khalidi", status:""},
+  {role:"Ambulance Operator", id:"", name:"", status:""},
+  {role:"Student", id:"", name:"", status:""}
+];
+
+function fillSelect(sel, listName, value){
+  const opts = DROPDOWNS[listName] || [];
+  sel.innerHTML = "";
+  opts.forEach(o=>{
+    const op = document.createElement("option");
+    op.value = (o === "Please Select") ? "" : o;
+    op.textContent = o;
+    sel.appendChild(op);
+  });
+  if(value !== undefined && value !== null) sel.value = value;
+}
+
+function initAllDropdowns(){
+  document.querySelectorAll("select[data-list]").forEach(s => fillSelect(s, s.dataset.list));
+}
+
+/* =========================================================================
+   2) NAVIGATION & UI HELPERS
+   ========================================================================= */
+const MAIN_ORDER = ["incident","clinical","staff","forms"];
+const MAIN_LABELS = {
+  incident:"Patient & Incident Data",
+  clinical:"Patient Assessment & Management",
+  staff:"Staff Data",
+  forms:"Forms & Submit"
+};
+
+function showScreen(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-"+name).classList.add("active");
+  window.scrollTo(0,0);
+}
+function doLogin(){
+  const u = document.getElementById("login-user").value.trim();
+  const p = document.getElementById("login-pass").value.trim();
+  if(u==="trainee" && p==="training"){ showScreen("home"); }
+  else { alert("Use trainee / training"); }
+}
+function openMainTab(tab){
+  MAIN_ORDER.forEach(t=>{
+    document.getElementById("mpane-"+t).classList.toggle("active", t===tab);
+    document.getElementById("mtab-"+t).classList.toggle("active", t===tab);
+  });
+  document.getElementById("crumb-text").textContent = MAIN_LABELS[tab];
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function nextMainTab(){
+  const cur = MAIN_ORDER.find(t=>document.getElementById("mpane-"+t).classList.contains("active"));
+  const idx = MAIN_ORDER.indexOf(cur);
+  openMainTab(MAIN_ORDER[(idx+1)%MAIN_ORDER.length]);
+}
+function prevMainTab(){
+  const cur = MAIN_ORDER.find(t=>document.getElementById("mpane-"+t).classList.contains("active"));
+  const idx = MAIN_ORDER.indexOf(cur);
+  openMainTab(MAIN_ORDER[(idx-1+MAIN_ORDER.length)%MAIN_ORDER.length]);
+}
+function openSubTab(sub){
+  ["assessment","management","resuscitation"].forEach(s=>{
+    document.getElementById("spane-"+s).classList.toggle("active", s===sub);
+    document.getElementById("stab-"+s).classList.toggle("active", s===sub);
+  });
+}
+function toggleRes(){
+  if(document.getElementById("resRequired").value==="Required"){ openSubTab("resuscitation"); toast("Switched to Resuscitation tab"); }
+}
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"), 2600);
+}
+function signField(id){
+  const el = document.getElementById(id);
+  const now = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  el.value = (el.value.trim() ? el.value.trim() : "TRAINEE-SIGNED") + " [" + now + "]";
+  toast("Signature stamped");
+}
+function syncCallNo(){
+  const v = document.getElementById("call_no").value || "PCR27029";
+  document.getElementById("inc-row-no").textContent = v;
+  document.getElementById("hdr-pcr-no").textContent = v;
+  document.querySelectorAll(".pcr-no-cell").forEach(c=>c.textContent = v);
+}
+function openNewReport(){
+  showScreen("report");
+  openMainTab("incident");
+}
+
+/* Auto time calculation */
+function minsBetween(t1, t2){
+  if(!t1 || !t2) return null;
+  const [h1,m1] = t1.split(":").map(Number);
+  const [h2,m2] = t2.split(":").map(Number);
+  let diff = (h2*60+m2) - (h1*60+m1);
+  if(diff < 0) diff += 1440;
+  return diff;
+}
+function fmtMin(m){
+  if(m===null) return "";
+  return String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0");
+}
+function calcCallTimes(){
+  const d = document.getElementById("t_dispatch").value;
+  const f = document.getElementById("t_facility").value;
+  const i = document.getElementById("t_inservice").value;
+  document.getElementById("t_total").value = fmtMin(minsBetween(d, f));
+  document.getElementById("t_service").value = fmtMin(minsBetween(d, i));
+}
+
+/* Accident photo preview */
+function handlePicPreview(input){
+  const box = document.getElementById("acc_pic_list");
+  Array.from(input.files).forEach(file=>{
+    const chip = document.createElement("div");
+    chip.className = "img-chip";
+    chip.innerHTML = "<span>📷 " + file.name + "</span><button class='btn sm red' onclick='this.parentElement.remove()'>×</button>";
+    box.appendChild(chip);
+  });
+}
+
+/* Modals */
+function openModal(id){
+  if(id==="modal-pb"){
+    document.getElementById("pb_inc").value = document.getElementById("call_no").value;
+    document.getElementById("pb_station").value = document.getElementById("inc_station").value;
+    document.getElementById("pb_loc").value = document.getElementById("inc_location").value;
+    document.getElementById("pb_civil").value = document.getElementById("pt_civil_id").value;
+    document.getElementById("pb_name").value = document.getElementById("pt_name").value;
+    document.getElementById("pb_mobile").value = document.getElementById("pt_contact").value;
+  }
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+function markFormSaved(statusId, modalId, msg){
+  document.getElementById(statusId).innerHTML = "<b style='color:#18845d'>Saved</b>";
+  closeModal(modalId);
+  toast(msg);
+}
+
+/* =========================================================================
+   3) DYNAMIC TABLE ROWS (Safe DOM append — never clears existing inputs)
+   ========================================================================= */
+function delBtn(){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "btn sm red"; b.textContent = "×";
+  b.onclick = function(){ this.closest("tr").remove(); };
+  return b;
+}
+
+function addVitalRow(data={}){
+  const tb = document.querySelector("#tbl-vitals tbody");
+  const r = tb.insertRow();
+  const make = (tag, attrs={}) => { const e = document.createElement(tag); Object.assign(e, attrs); return e; };
+  const cols = [
+    make("input",{type:"time", value:data.time||""}),
+    (()=>{ const s=make("select"); fillSelect(s,"avpuShort",data.avpu||""); return s; })(),
+    make("input",{placeholder:"/", value:data.bp||""}),
+    make("input",{value:data.pulse||""}),
+    make("input",{value:data.rr||""}),
+    make("input",{value:data.spo2||""}),
+    make("input",{value:data.rbs||""}),
+    make("input",{value:data.gcs||""}),
+    (()=>{ const s=make("select"); fillSelect(s,"ecgRhythm",data.rhythm||""); return s; })(),
+    make("input",{value:data.apgar||""}),
+    make("input",{value:data.burn||""})
+  ];
+  cols.forEach(c=>{ const td=r.insertCell(); td.appendChild(c); });
+  const tdA = r.insertCell(); tdA.appendChild(delBtn());
+}
+
+function addIVRow(data={}){
+  const tb = document.querySelector("#tbl-ivio tbody");
+  const r = tb.insertRow();
+  const s = document.createElement("select"); fillSelect(s,"ivioTypes",data.type||"");
+  r.insertCell().appendChild(s);
+  ["site","time","size","attempt","doneby"].forEach((k,idx)=>{
+    const inp = document.createElement("input");
+    if(k==="time") inp.type="time";
+    inp.value = data[k]||"";
+    r.insertCell().appendChild(inp);
+  });
+  r.insertCell().appendChild(delBtn());
+}
+
+function addMedRow(data={}){
+  const tb = document.querySelector("#tbl-meds tbody");
+  const r = tb.insertRow();
+  const t = document.createElement("input"); t.type="time"; t.value=data.time||""; r.insertCell().appendChild(t);
+  ["med","dose"].forEach(k=>{ const i=document.createElement("input"); i.value=data[k]||""; r.insertCell().appendChild(i); });
+  const rt = document.createElement("select"); fillSelect(rt,"routes",data.route||""); r.insertCell().appendChild(rt);
+  const gb = document.createElement("input"); gb.value=data.by||""; r.insertCell().appendChild(gb);
+  const nf = document.createElement("select"); fillSelect(nf,"yesNo",data.narc||""); r.insertCell().appendChild(nf);
+  const sg = document.createElement("input"); sg.value=data.sig||""; r.insertCell().appendChild(sg);
+  r.insertCell().appendChild(delBtn());
+}
+
+function addResRow(){
+  const tb = document.querySelector("#tbl-res-treat tbody");
+  const r = tb.insertRow();
+  for(let i=0;i<10;i++){
+    const inp = document.createElement("input");
+    if(i===0) inp.type="time";
+    r.insertCell().appendChild(inp);
+  }
+  r.insertCell().appendChild(delBtn());
+}
+
+function addStaffRow(data={}){
+  const tb = document.querySelector("#tbl-staff tbody");
+  const r = tb.insertRow();
+  const sr = document.createElement("select"); fillSelect(sr,"staffRoles",data.role||"EMT1"); r.insertCell().appendChild(sr);
+  const id = document.createElement("input"); id.value=data.id||""; id.placeholder="Force No / Student ID"; r.insertCell().appendChild(id);
+  const nm = document.createElement("input"); nm.value=data.name||""; nm.placeholder="Full Name"; r.insertCell().appendChild(nm);
+  const st = document.createElement("select"); fillSelect(st,"calledAttended",data.status||""); r.insertCell().appendChild(st);
+  r.insertCell().appendChild(delBtn());
+}
+
+function addNarcoticRow(){
+  const tb = document.querySelector("#tbl-narcotic tbody");
+  const r = tb.insertRow();
+  r.insertCell().textContent = tb.rows.length;
+  const pcr = document.createElement("input"); pcr.value = document.getElementById("call_no").value; r.insertCell().appendChild(pcr);
+  for(let i=0;i<3;i++){ const inp=document.createElement("input"); r.insertCell().appendChild(inp); }
+  r.insertCell().appendChild(delBtn());
+}
+
+function addPBRow(){
+  const tb = document.querySelector("#tbl-pb tbody");
+  const r = tb.insertRow();
+  r.insertCell().textContent = tb.rows.length;
+  for(let i=0;i<3;i++){ const inp=document.createElement("input"); r.insertCell().appendChild(inp); }
+  r.insertCell().appendChild(delBtn());
+}
+
+/* =========================================================================
+   4) LOCAL STORAGE, REVIEW & EXPORT
+   ========================================================================= */
+const STORAGE_KEY = "cdaa_epcr_sim_v2";
+function collectFormState(){
+  const fields = {};
+  document.querySelectorAll("input[id],select[id],textarea[id]").forEach(el=>{
+    if(el.type==="file") return;
+    fields[el.id] = el.value;
+  });
+  return {savedAt:new Date().toISOString(), fields};
+}
+function saveLocal(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(collectFormState()));
+  document.getElementById("dash-saved").textContent = "Yes";
+  toast("Saved locally in browser");
+}
+function loadLocal(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) return;
+  try{
+    const data = JSON.parse(raw);
+    if(data.fields){
+      Object.entries(data.fields).forEach(([k,v])=>{
+        const el = document.getElementById(k);
+        if(el && el.type!=="file") el.value = v;
+      });
+      document.getElementById("dash-saved").textContent = "Yes";
+    }
+  }catch(e){}
+}
+function generateReview(){
+  const required = [
+    ["Call Date","call_date"],["Call No","call_no"],["On Scene Time","t_onscene"],
+    ["Leave Scene Time","t_leave"],["Governorate","inc_gov"],["Station","inc_station"],
+    ["Patient Name","pt_name"],["Chief Complaint","ass_cc"],["Field Impression","field_impression"]
+  ];
+  const missing = required.filter(([,id])=>!document.getElementById(id).value.trim()).map(([label])=>label);
+  const box = document.getElementById("review-summary");
+  if(missing.length){
+    box.innerHTML = "<b style='color:#b82d48'>Missing recommended fields ("+missing.length+"):</b> " + missing.join("، ");
+  } else {
+    box.innerHTML = "<b style='color:#18845d'>All key fields checked and ready for Training Submit.</b>";
+  }
+}
+function submitTrainingPCR(){
+  generateReview();
+  saveLocal();
+  document.getElementById("inc-row-status").innerHTML = "<b style='color:#18845d'>Submitted (Training)</b>";
+  toast("Training PCR submitted successfully");
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(collectFormState(),null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (document.getElementById("call_no").value || "CDAA_ePCR") + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* INIT */
+initAllDropdowns();
+loadLocal();
+calcCallTimes();
+syncCallNo();
+addVitalRow();
+addIVRow();
+addMedRow();
+addResRow();
+DEFAULT_STAFF.forEach(s=>addStaffRow(s));
+addPBRow();
+</script>
+</body>
+</html>
