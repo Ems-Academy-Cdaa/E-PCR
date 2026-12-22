@@ -1,0 +1,21 @@
+{
+ "name": "E-PCR Training",
+ "short_name": "E-PCR",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#998d59",
+ "theme_color": "#998d59",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

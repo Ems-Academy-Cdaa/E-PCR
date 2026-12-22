@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ePCR System - CDAA Simulator</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#998d59"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --olive-top:#9b9864;
@@ -339,6 +340,9 @@ img.top-emblem{height:66px;width:auto;border-radius:0}
 .bottom button,.bottom .navy-tab{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px}
 @media(max-width:760px){.bottom button{font-size:8.5px;overflow-wrap:normal;word-break:normal;padding:8px 0}}
 #login-err{color:#fff;font-weight:700;min-height:20px}.actions-bar [hidden]{display:none}
+.hint{display:block;color:#667;font-size:11px;font-weight:400;margin-top:4px;direction:rtl;text-align:right}
+#timer{font:700 18px Roboto,Arial;font-variant-numeric:tabular-nums;color:#fff;background:#0004;border-radius:8px;padding:5px 10px}
+.nowbtn{border:0;background:#e3f1f6;border-radius:6px;padding:4px 8px;margin-top:4px;cursor:pointer}#sc-desc{line-height:1.9}
 </style>
 </head>
 <body>
@@ -851,7 +855,6 @@ img.top-emblem{height:66px;width:auto;border-radius:0}
     <div class="actions-bar">
       <div style="display:flex;gap:8px">
         <button class="btn green" onclick="alert('تم حفظ التقرير')">Save</button>
-        <button class="btn gray" onclick="openScenarioModal()">🔄 تغيير البلاغ</button>
       </div>
       <div style="display:flex;gap:8px">
         <button class="btn gray" onclick="step(-1)">Previous</button>
@@ -1170,6 +1173,58 @@ const baseEval=evaluateNow;
 evaluateNow=function(){baseEval();if(cur)$('eval-list').insertAdjacentHTML('afterbegin',analyze()+'<div class="fb-item"><b>التقييم الفني للحقول</b></div>')};
 const baseLoad=loadScenario;loadScenario=function(i){baseLoad(i);tabs[0].click()};
 sync();
+</script>
+<script>
+/* v4 */
+const MEDS=["Inj.Adenosine 3mg/1ml Injection", "Inj.Amiodarone HCL 150mg/3ml", "Inj.Aspirin 81mg/Tablet", "Inj.Atropine Sulphate 600mcg/ml", "Atrovent (ipratropium bromide) 250mcg /2ml", "Atrovent (ipratropium bromide) 500mcg /2ml", "Capsule Ammonia Inhalant", "Inj.Dextrose 25%/ (12.5g) 20ml", "Inj.Dextrose 50%/ (12.5g) 20ml", "Inj.Diphenhydramine 50mg/1ml", "Inj.Dopamine HCL 200mg/5ml", "Inj.Epinephrine 1:10000 1mg/10ml Minijet", "Inj.Epinephrine 1:1000 1mg/1ml (Adrenaline)", "Inj.Flumazenil 500mcg/5ml (Anaxate)", "Inj.Furosemide (Lasix) 20mg/2ml", "Glucose Gel 15g", "Inj.Glucagon 1mg/1ml", "Inj.Magnesium Sulphate 1g/2ml", "Inj.Methylprednisolone 125mg/ml", "Inj.Naloxone 0.4mg/ml", "Nitroglycerine Trinitrate Spray 11.5g (0.4mg) 20dose", "Normal Saline 0.9% 5ml ( N/S )", "Normal Saline 0.9% 500ml ( N/S )", "Ventolin 2.5mg/2.5ml Resp/solution (Salbutamol)", "Oxygen Therapy ( O2 )", "Inj. Paracetamol 1g", "Inj. HALOPERIDOL", "Inj. ONDANSETRON", "Inj. SODIUM BICARBONATE 8.4%", "Lactated Ringer\u2019s (Hartmann\u2019s Solution)", "Inj.Tranexamic Acid", "Inj. CALCIUM CHLORIDE 10%", "Inj.Morphine Sulphate 10mg/ ml", "Inj.Diazepam (Valium ) 10mg/2ml", "Inj.Midazolam 15mg/3ml (Dormicum)", "Inj.Fentanyl 100mcg/2ml"],ROUTES=["Oral", "Buccal", "Sublingual", "Inhalation", "Nebulizer", "Nasal", "Simple Face Mask", "Non Rebreather Mask", "BVM", "Combi", "ETT", "LMA", "Intra Venous Injection", "Intra Osseous Infusion", "Intra Muscular Injection", "Intra Dermal Injection", "Subcutaneous Injection", "Ocular"];
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+const sel=a=>'<select><option value="">-- Select --</option>'+a.map(x=>`<option>${x}</option>`).join('')+'</select>';
+const del='<button class="btn sm red" onclick="this.closest(\'tr\').remove()">🗑️</button>',now=()=>new Date().toTimeString().slice(0,5);
+const row=(t,cells)=>{const r=document.querySelector(t+' tbody').insertRow();cells.forEach(c=>r.insertCell().innerHTML=c);return r};
+addMed=()=>{const r=row('#med-table',[`<input type="time" value="${now()}">`,sel(MEDS),'<input placeholder="الجرعة والوحدة">',sel(ROUTES),sel(['EMT1','EMT2']),'<input readonly value="No">',del]);
+ r.cells[1].firstChild.onchange=e=>r.cells[5].firstChild.value=/Morphine|Diazepam|Midazolam|Fentanyl/.test(e.target.value)?'Yes':'No'};
+addIV=()=>row('#iv-table',[sel(['IV','IO','IM']),'<input placeholder="الموضع">',`<input type="time" value="${now()}">`,'<input placeholder="المقاس">','<input placeholder="رقم المحاولة">',sel(['EMT1','EMT2']),del]);
+document.querySelectorAll('.cdaa-field').forEach(f=>{const l=f.querySelector('label'),x=f.querySelector('select');if(l&&x&&/done by/i.test(l.textContent))x.innerHTML=sel(['EMT1','EMT2']).replace(/<\/?select>/g,'')});
+/* OPQRST only for medical pain */
+const hpi=$('hpi-type'),opq=$('opq-o').closest('.dash-box');opt(hpi,['Pain ( Trauma )','Pain ( Medical )','No Pain']);
+const showOPQ=()=>opq.style.display=hpi.value==='Pain ( Medical )'?'':'none';hpi.addEventListener('change',showOPQ);showOPQ();
+/* clock fields */
+['dispatch','accepted','onscene','leave','atfac','inservice'].forEach(k=>{const e=$('inc-'+k);e.type='time';const b=document.createElement('button');b.type='button';b.className='nowbtn';b.textContent='🕒 الآن';b.onclick=()=>{e.value=now();total()};e.after(b);e.onchange=total});
+function total(){const a=$('inc-dispatch').value,b=$('inc-inservice').value;if(!a||!b)return;const m=t=>+t.slice(0,2)*60+ +t.slice(3);const d=(m(b)-m(a)+1440)%1440;$('inc-total').value=String(d/60|0).padStart(2,'0')+':'+String(d%60).padStart(2,'0')}
+/* writing guidance */
+const HINT={'ass-general':'صف نوع البلاغ وعدد المصابين ووضعية المريض عند وصولك','ass-chief':'العرض أو السبب الذي دفع المريض لطلب الرعاية، أو آلية الإصابة','ass-comments':'ملاحظات الفحص التي لا تغطيها الخيارات، مع تحديد الموضع','hpi-comments':'صف ما يعانيه المريض: متى بدأ وكيف تطور','field-impression':'رأيك (التشخيص الميداني) بناءً على التقييم والتدبير','mgmt-narrative':'بالترتيب: البلاغ ← ما وجدته ← التقييم والعلامات ← التدخل ووقته ← الاستجابة ← التسليم','inc-loc':'اسم المنطقة والشارع أو المعلم القريب','pat-name':'الاسم الرباعي (في التدريب اكتب: غير معروف)','pat-civil':'لا تدخل رقماً حقيقياً في التدريب','pat-addr':'الولاية والمنطقة','pat-age':'العمر بالسنوات','pat-contact':'في التدريب اتركه فارغاً','pat-guardian':'للقاصر أو فاقد الأهلية: اسم المرافق وصلته','inc-no':'رقم البلاغ كما ورد من غرفة العمليات','sam-p':''};
+Object.entries(HINT).forEach(([i,t])=>{const e=$(i);if(e&&t)e.insertAdjacentHTML('afterend',`<small class="hint">${t}</small>`)});
+opt($('pat-nat'),['Omani','Indian','Bangladeshi','Pakistani','Egyptian','Other']);
+/* more scenarios */
+SC.push(
+['مسنة لا تستجيب صباحاً في منزلها','EMS-Medical','Other Medical','Hypoglycemic',68,'Female','Red','لا تستجيب إلا للألم، متعرقة. المجرى يحتاج دعماً، التنفس بطيء قليلاً','Pain,110/70,96,12,94,34,8',{},'سكري على أقراص خافضة للسكر. لم تأكل منذ البارحة. لا حساسية.','حماية المجرى، قياس السكر، جلوكوز وريدي حسب البروتوكول (لا شيء بالفم)، إعادة القياس، النقل'],
+['رجل يعمل تحت الشمس سقط ويهذي','EMS-Medical','Environmental','Hot Illness / Injury',41,'Male','Red','مشوش، جلده ساخن جداً. تنفس سريع ونبض سريع','Verbal,92/58,134,28,95,110,12',{},'يعمل منذ الصباح بقليل من الماء. لا أمراض معروفة ولا حساسية.','نقل للظل، تبريد فعال فوري، سوائل حسب البروتوكول، مراقبة الوعي'],
+['أسرة تشكو صداعاً ودواراً بغرفة مغلقة','EMS-Medical','Poisoning / Drugs','Carbon Monoxide',33,'Female','Yellow','واعية، صداع وغثيان. مولد كهرباء يعمل داخل المنزل','Alert,118/76,104,22,98,102,15',{},'بدأت الأعراض منذ ساعة. لا أمراض ولا حساسية. قراءة SpO2 قد تكون مضللة.','سلامة الطاقم أولاً، إخراج المصابين، أكسجين عالي التركيز، تقييم بقية الأسرة'],
+['شاب يتشنج في محل تجاري','EMS-Medical','Neurologic','Seizure - Activity/ Status Epilepticus',24,'Male','Red','تشنج مستمر منذ أكثر من 5 دقائق، زرقة حول الفم','Unresponsive,136/86,124,10,86,118,6',{},'صرع معروف وتوقف عن دوائه. لا حساسية.','الحماية من الإصابة، المجرى والأكسجين، دواء التشنج حسب البروتوكول، قياس السكر'],
+['امرأة حامل في مخاض متقدم','EMS-Medical','Obstetrics / Gynecology','Delivery',29,'Female','Red','واعية، تقلصات كل دقيقتين وتشعر برغبة في الدفع','Alert,122/78,104,22,98,108,15',{},'الحمل 39 أسبوعاً، الولادة الثالثة. لا مضاعفات ولا حساسية.','تحضير أدوات الولادة، فحص بروز الرأس، العناية بالأم والمولود، APGAR'],
+['انقلاب مركبة على الطريق السريع','EMS-Trauma','MVC','Roll over',27,'Male','Red','خارج المركبة، مشوش. تنفس سريع ونبض ضعيف','Verbal,90/60,126,28,92,132,13',{'Head':['Contusion'],'Pelvis':['Tenderness'],'Lower Left':['Deformity','Swelling']},'لم يربط الحزام. لا يتذكر الحادث. لا حساسية.','سلامة الموقع، تقييد العمود الفقري، أكسجين، رباط الحوض، تجبير، تقليل وقت الموقع'],
+['احتجاز سائق داخل مركبة بعد صدمة جانبية','EMS-Trauma','MVC','T-bone (Lateral Impact)',45,'Male','Red','محاصر بالساقين، واعٍ ويتألم. تنفس مجهد','Alert,94/62,122,28,91,140,15',{'Chest':['Tenderness'],'Pelvis':['Tenderness'],'Lower Right':['Deformity','Laceration']},'ضغط الدم. لا حساسية. ألم شديد بالساق والصدر.','طلب فريق الإنقاذ، حماية المريض أثناء القص، أكسجين، السيطرة على النزيف، مدخل وريدي، إعادة التقييم'],
+['عامل سقط من سقالة','EMS-Trauma','Falls','Fall from height < 6 Meters',38,'Male','Red','مستلقٍ، واعٍ، يشكو ألم الظهر ولا يحرك ساقيه','Alert,88/54,64,20,95,104,15',{'Back':['Tenderness','Swelling']},'سقط من نحو 4 أمتار. لا أمراض ولا حساسية. خدر في الساقين.','تقييد كامل للعمود الفقري، فحص PMS، الانتباه للصدمة العصبية، التدفئة'],
+['مشاجرة وشخص مصاب بطعنة','EMS-Trauma','Assault','Stabbing',31,'Male','Red','شاحب، جرح نافذ في البطن مع نزيف','Verbal,86/50,132,28,94,118,14',{'Abdomen':['Penetration','Tenderness']},'لا حساسية ولا أمراض. حدث قبل 15 دقيقة.','تأمين الموقع مع الشرطة، السيطرة على النزيف، عدم نزع أي جسم مغروز، نقل عاجل'],
+['رجل صعقه تيار كهربائي أثناء الصيانة','EMS-Trauma','Other injury','Electrical shock',36,'Male','Red','واعٍ بعد فصل التيار، خفقان وحرق في اليد','Alert,138/88,112,20,97,106,15',{'Upper Right':['Burn']},'لا أمراض ولا حساسية. فقد الوعي للحظات.','التأكد من فصل التيار، تخطيط القلب ومراقبته، العناية بالحرق، النقل ولو بدا مستقراً']);
+KW.push(['hypogly|sugar|glucose|سكر','glucose|dextrose|جلوكوز'],['heat|hyperthermi|حرارة|إجهاد','cool|تبريد'],['carbon|\\bco\\b|poison|أول أكسيد|تسمم','oxygen|\\bo2\\b|أكسجين'],['seizure|convuls|epilep|تشنج|صرع','oxygen|midazolam|diazepam|airway|أكسجين'],['labou?r|deliver|birth|ولادة|مخاض','deliver|apgar|ولادة|مولود'],['rollover|roll over|mvc|انقلاب','collar|spinal|pelvi|splint|تثبيت'],['entrap|trapped|mvc|احتجاز|محاصر|صدم','extricat|rescue|bleed|oxygen|إنقاذ|نزيف|أكسجين'],['fall|spin|back|سقوط|ظهر','collar|spinal|\\blbb\\b|scoop|تثبيت'],['stab|penetrat|wound|طعن','bleed|pressure|dressing|نزيف|ضغط'],['electr|shock|burn|كهرب|صعق','ecg|monitor|تخطيط|مراقبة']);
+const NAT=['Omani','Omani','Omani','Omani','Egyptian','Omani','Omani','Omani','Omani','Omani','Omani','Bangladeshi','Indian','Omani','Omani','Omani','Pakistani','Indian','Omani','Egyptian'];
+const PLACES=[['Muscat','Seeb'],['AL-Batinah North','Sohar'],['AL-Dakhiliyah','Nizwa'],['Dhofar','Salalah'],['Muscat','Bosher'],['AL-Batinah North','Saham']];
+/* scenario menu in two groups */
+list.innerHTML='';
+[['EMS-Medical','حالات مرضية'],['EMS-Trauma','حالات الإصابة']].forEach(([t,h])=>{list.insertAdjacentHTML('beforeend',`<h3>${h}</h3>`);SC.forEach((x,i)=>{if(x[1]!==t)return;const b=document.createElement('button');b.className='scenario-opt';b.textContent=x[0];b.onclick=()=>window.loadScenario(i);list.appendChild(b)})});
+/* timer + locked scenario */
+document.querySelector('.topbar .top-right').insertAdjacentHTML('afterbegin','<span id="timer" role="timer">00:00</span>');
+let tick=null,done=true;
+const openList=openScenarioModal;openScenarioModal=()=>{if(!done){alert('أكمل البلاغ الحالي واضغط Submit أولاً');return}openList()};
+const prevLoad=loadScenario;loadScenario=i=>{prevLoad(i);done=false;showOPQ();
+ const x=SC[i],p=PLACES[i%PLACES.length],nat=NAT[i];
+ $('sc-title').textContent='📞 بلاغ وارد';$('sc-desc').innerHTML=`<br>المتصل: «${x[0]}»<br>الموقع: ${p[1]} — ${p[0]}<br>المصاب: ${x[5]==='Male'?'ذكر':'أنثى'} | العمر: ${x[4]} سنة | الجنسية: ${nat}`;
+ clearInterval(tick);const s=Date.now();const run=()=>{const d=(Date.now()-s)/1000|0;$('timer').textContent=String(d/60|0).padStart(2,'0')+':'+String(d%60).padStart(2,'0')};run();tick=setInterval(run,1000)};
+addVital=(f=>()=>{f();const r=document.querySelector('#vitals-table tbody').lastElementChild;const e=r.querySelector('input');e.type='time';e.value=now()})(addVital);
+const prevEval=evaluateNow;evaluateNow=()=>{prevEval();if(!cur)return;done=true;clearInterval(tick);const nat=NAT[SC.indexOf(cur)];
+ $('eval-list').insertAdjacentHTML('beforeend',`<div class="fb-item ${$('pat-nat').value===nat?'fb-pass':'fb-fail'}">الجنسية: المتوقع ${nat}</div>`);$('eval-msg').textContent+=` | العداد ${$('timer').textContent}`};
+document.querySelector('#eval-modal .modal-foot').insertAdjacentHTML('afterbegin','<button class="btn green" onclick="document.getElementById(\'eval-modal\').classList.remove(\'open\');openScenarioModal()">بلاغ جديد</button>');
 </script>
 </body>
 </html>
